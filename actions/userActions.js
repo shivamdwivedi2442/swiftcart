@@ -99,7 +99,9 @@ export async function trackProductView(productId) {
   }
 }
 
-// GET RECENTLY VIEWED PRODUCTS 
+// ==========================================
+// GET RECENTLY VIEWED PRODUCTS (homepage par dikhane ke liye)
+// ==========================================
 export async function getRecentlyViewedProducts() {
   try {
     await connectDB();
@@ -129,7 +131,10 @@ export async function getRecentlyViewedProducts() {
 
     return { success: true, products: serializedProducts };
   } catch (error) {
-    console.error("Get Recently Viewed Error:", error);
+    // ✅ Build-time ke harmless "DYNAMIC_SERVER_USAGE" error ko chup-chap ignore karo
+    if (error?.digest !== "DYNAMIC_SERVER_USAGE") {
+      console.error("Get Recently Viewed Error:", error);
+    }
     return { success: false, products: [] };
   }
 }
