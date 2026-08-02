@@ -1,9 +1,22 @@
 import { NextResponse } from "next/server";
 import { razorpay } from "@/lib/razorpay";
+import { cookies } from "next/headers";
+import jwt from "jsonwebtoken";
 
 export async function POST(req) {
   try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get("token")?.value;
+    if (!token) {
+      return NextResponse.json({ success: false, error: "Please login first." }, { status: 401 });
+    }
+    jwt.verify(token, process.env.JWT_SECRET);
+
     const { amount } = await req.json();
+
+    if (!amount || amount <= 0) {
+      return NextResponse.json({ success: false, error: "Invalid amount" }, { status: 400 });
+    }
 
     const options = {
       amount: Math.round(amount * 100),

@@ -68,7 +68,6 @@ export async function changeUserPassword(currentPassword, newPassword) {
   }
 }
 
-// TRACK PRODUCT VIEW 
 export async function trackProductView(productId) {
   try {
     await connectDB();
@@ -81,21 +80,25 @@ export async function trackProductView(productId) {
 
     if (!mongoose.Types.ObjectId.isValid(productId)) return;
 
+    // ✅ Pehle purani entry hatao (agar hai)
     await User.findByIdAndUpdate(decoded.userId, {
-      $pull: { recentlyViewed: { product: productId } }
+      $pull: { recentlyViewed: { product: productId } },
     });
 
+    // ✅ Ab nayi entry sabse upar daalo, list ko 15 tak limit karo
     await User.findByIdAndUpdate(decoded.userId, {
       $push: {
         recentlyViewed: {
           $each: [{ product: productId, viewedAt: new Date() }],
           $position: 0,
-          $slice: 15
-        }
-      }
+          $slice: 15,
+        },
+      },
     });
   } catch (error) {
-    console.error("Track View Error:", error);
+    if (error?.digest !== "DYNAMIC_SERVER_USAGE") {
+      console.error("Track View Error:", error);
+    }
   }
 }
 
@@ -115,7 +118,7 @@ export async function getRecentlyViewedProducts() {
     const user = await User.findById(decoded.userId)
       .populate({
         path: "recentlyViewed.product",
-        match: { status: "approved" }
+        match: { status: "approved" },
       })
       .lean();
 
@@ -127,11 +130,17 @@ export async function getRecentlyViewedProducts() {
       .filter((item) => item.product)
       .map((item) => item.product);
 
-    const serializedProducts = JSON.parse(JSON.stringify(products));
+    // ✅ Duplicate products hatao (same _id do baar na aaye)
+    const uniqueProductsMap = new Map();
+    products.forEach((p) => {
+      uniqueProductsMap.set(p._id.toString(), p);
+    });
+    const uniqueProducts = Array.from(uniqueProductsMap.values());
+
+    const serializedProducts = JSON.parse(JSON.stringify(uniqueProducts));
 
     return { success: true, products: serializedProducts };
   } catch (error) {
-    // ✅ Build-time ke harmless "DYNAMIC_SERVER_USAGE" error ko chup-chap ignore karo
     if (error?.digest !== "DYNAMIC_SERVER_USAGE") {
       console.error("Get Recently Viewed Error:", error);
     }

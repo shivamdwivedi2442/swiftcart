@@ -1,67 +1,66 @@
-import { connectDB } from "@/lib/db";
-import Order from "@/models/Order";
-import Product from "@/models/Product";
-import User from "@/models/User";
-import { cookies } from "next/headers";
-import jwt from "jsonwebtoken";
-import SellerOrderList from "@/components/seller/SellerOrderList";
+export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "My Orders | Seller Hub",
-};
+import { getSellerOrders } from "@/actions/orderActions";
+import OrderStatusUpdater from "@/components/orders/OrderStatusUpdater";
+import { Package, MapPin } from "lucide-react";
 
 export default async function SellerOrdersPage() {
-  await connectDB();
-  const cookieStore = await cookies();
-  const token = cookieStore.get("token")?.value;
-  const decoded = jwt.verify(token, process.env.JWT_SECRET);
-  const sellerId = decoded.userId;
-
-  const allOrders = await Order.find()
-    .populate("userId", "name email")
-    .populate("items.productId", "sellerId")
-    .sort({ createdAt: -1 })
-    .lean();
-
-  const myOrders = allOrders.map((order) => {
-    const myItems = order.items.filter(
-      (item) => item.productId?.sellerId?.toString() === sellerId
-    );
-
-    if (myItems.length > 0) {
-      return {
-        _id: order._id.toString(),
-        customer: order.userId ? order.userId.name : "Unknown Customer",
-        customerEmail: order.userId ? order.userId.email : "",
-        createdAt: order.createdAt.toISOString(),
-        status: order.status,
-        items: myItems.map(item => ({
-            ...item,
-            _id: item._id.toString(),
-            productId: item.productId._id.toString()
-        })),
-        myTotalRevenue: myItems.reduce((acc, item) => acc + (item.price * item.quantity), 0)
-      };
-    }
-    return null;
-  }).filter(Boolean);
+  const { orders } = await getSellerOrders();
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6 bg-slate-50 min-h-screen">
-      
-      {/* 🔹 Header Section (Responsive Fonts) */}
-      <div>
-        <h2 className="text-xl sm:text-2xl font-bold text-slate-800">
-          Order Management
-        </h2>
-        <p className="text-sm text-slate-500 mt-1 sm:mt-1.5">
-          Track and update the status of products you have sold.
-        </p>
+    <div className="min-h-screen bg-slate-50 p-8 space-y-8">
+      <div className="flex items-center gap-4 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+        <div className="bg-indigo-50 p-3 rounded-2xl text-indigo-600">
+          <Package className="size-8" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">My Orders</h1>
+          <p className="text-sm text-slate-500">Orders containing your products</p>
+        </div>
       </div>
 
-      {/* 🔹 List Component */}
-      <SellerOrderList orders={myOrders} />
-      
+      {orders.length === 0 ? (
+        <div className="bg-white rounded-3xl border border-slate-100 p-16 text-center">
+          <Package className="size-12 text-slate-300 mx-auto mb-3" />
+          <p className="text-slate-500">No orders yet.</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {orders.map((order) => (
+            <div key={order._id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+              <div className="flex items-center justify-between mb-4 pb-4 border-b border-slate-100">
+                <div>
+                  <p className="text-xs text-slate-400">Order #{order._id.slice(-8).toUpperCase()}</p>
+                  <p className="font-bold text-slate-800 text-sm">{order.customerName} • {order.customerEmail}</p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {new Date(order.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                  </p>
+                </div>
+                <OrderStatusUpdater orderId={order._id} currentStatus={order.status} />
+              </div>
+
+              <div className="space-y-2 mb-4">
+                {order.items.map((item, i) => (
+                  <div key={i} className="flex items-center gap-3 text-sm">
+                    <img src={item.image} alt={item.name} className="w-12 h-12 object-contain bg-slate-50 rounded-lg border border-slate-100" />
+                    <div className="flex-1">
+                      <p className="font-semibold text-slate-800">{item.name}</p>
+                      <p className="text-xs text-slate-500">Qty: {item.quantity} × ₹{item.price}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex items-start gap-2 text-xs text-slate-500 bg-slate-50 p-3 rounded-xl">
+                <MapPin className="size-3.5 shrink-0 mt-0.5" />
+                <span>
+                  {order.shippingAddress?.street}, {order.shippingAddress?.city}, {order.shippingAddress?.state} - {order.shippingAddress?.pincode}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

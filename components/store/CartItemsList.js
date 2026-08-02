@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { updateCartQuantity, removeFromCart } from "@/actions/cartActions";
 import { applyCoupon, releaseCoupon } from "@/actions/couponActions";
+import Link from "next/link";
 
 export default function CartItemsList({ items }) {
   const [loadingId, setLoadingId] = useState(null);
@@ -187,9 +188,9 @@ export default function CartItemsList({ items }) {
           <span>₹{finalTotal.toLocaleString("en-IN")}</span>
         </div>
 
-        <button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition">
+        <Link href="/checkout" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center">
           Proceed to Checkout
-        </button>
+        </Link>
       </div>
     </div>
   );
