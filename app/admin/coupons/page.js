@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { getAllCoupons } from "@/actions/couponActions";
 import CouponManager from "@/components/admin/CouponManager";
 import { Tag } from "lucide-react";

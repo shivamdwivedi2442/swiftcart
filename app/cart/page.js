@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { getCart } from "@/actions/cartActions";
 import CartItemsList from "@/components/store/CartItemsList";
 import Navbar from "@/components/Navbar";
