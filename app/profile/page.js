@@ -6,7 +6,6 @@ import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 import { redirect } from "next/navigation";
 import CustomerProfile from "@/components/profile/CustomerProfile";
-import SellerProfile from "@/components/profile/SellerProfile";
 import AdminProfile from "@/components/profile/AdminProfile";
 
 export default async function ProfilePage() {
@@ -43,8 +42,6 @@ export default async function ProfilePage() {
         <div className="min-h-screen bg-slate-50 py-6 sm:py-8 md:py-12 px-4 sm:px-6 lg:px-8">
             {(user.role === "admin" || user.role === "superadmin") ? (
                 <AdminProfile user={serializedUser} logoutAction={logoutUser} />
-            ) : user.role === "seller" ? (
-                <SellerProfile user={serializedUser} logoutAction={logoutUser} />
             ) : (
                 <CustomerProfile user={serializedUser} logoutAction={logoutUser} />
             )}

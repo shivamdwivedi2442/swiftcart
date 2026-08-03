@@ -12,8 +12,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "SwiftCart | Shop Top Trending Products",
-  description: "Find the best deals on electronics, fashion, and home accessories at SwiftCart.",
+  title: {
+    default: "SwiftCart | Online Shopping for Electronics, Fashion & More",
+    template: "%s | SwiftCart",
+  },
+  description: "Shop the best deals on electronics, fashion, and home essentials at SwiftCart — fast delivery, secure payments, easy returns.",
+  keywords: ["online shopping", "ecommerce India", "electronics", "fashion", "SwiftCart"],
+  openGraph: {
+    title: "SwiftCart",
+    description: "Shop the best deals on electronics, fashion, and home essentials.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }) {

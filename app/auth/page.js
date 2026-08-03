@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast, Toaster } from "react-hot-toast";
-import { Lock, Mail, User, ArrowRight, Shield } from "lucide-react";
+import { Lock, Mail, User, ArrowRight } from "lucide-react";
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
@@ -11,7 +11,6 @@ export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("customer");
-  const [sellerCode, setSellerCode] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
@@ -22,7 +21,7 @@ export default function AuthPage() {
     const endpoint = isLogin ? "/api/auth/login" : "/api/auth/register";
     const payload = isLogin
       ? { email, password }
-      : { name, email, password, role, sellerCode };
+      : { name, email, password, role };
 
     try {
       const res = await fetch(endpoint, {
@@ -114,39 +113,6 @@ export default function AuthPage() {
             />
           </div>
         </div>
-
-        {/* Role Selection & Secret Code Field (Only on Sign Up) */}
-        {!isLogin && (
-          <div className="space-y-4 pt-2 border-t border-slate-100">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Account Type</label>
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-600 font-medium"
-              >
-                <option value="customer">Customer (Buyer)</option>
-                <option value="seller">Seller (Vendor)</option>
-              </select>
-            </div>
-
-            {role === "seller" && (
-              <div>
-                <label className="text-xs font-bold text-indigo-600 uppercase mb-1 flex items-center gap-1">
-                  <Shield className="size-4" /> Seller Approval Code
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={sellerCode}
-                  onChange={(e) => setSellerCode(e.target.value)}
-                  placeholder="Enter unique code given by Swiftcart"
-                  className="w-full px-4 py-3 bg-indigo-50/50 border border-indigo-200 rounded-xl text-sm focus:outline-none focus:border-indigo-600 font-medium text-indigo-900"
-                />
-              </div>
-            )}
-          </div>
-        )}
 
         <button
           type="submit"

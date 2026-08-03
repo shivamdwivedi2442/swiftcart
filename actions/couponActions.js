@@ -139,7 +139,7 @@ export async function deleteCoupon(couponId) {
 }
 
 // ==========================================
-// APPLY COUPON (Customer - cart page ke liye)
+// APPLY COUPON (sirf preview - usage yahan mark NAHI hoga)
 // ==========================================
 export async function applyCoupon(code, cartTotal) {
   try {
@@ -175,18 +175,15 @@ export async function applyCoupon(code, cartTotal) {
       };
     }
 
-    // ✅ Total usage limit check
     if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) {
       return { success: false, error: "This coupon has reached its usage limit." };
     }
 
-    // ✅ Ek user sirf ek baar use kar sake
     const alreadyUsed = coupon.usedBy.some((id) => id.toString() === userId);
     if (alreadyUsed) {
       return { success: false, error: "You have already used this coupon." };
     }
 
-    // ✅ First order only check
     if (coupon.firstOrderOnly) {
       try {
         const Order = mongoose.models.Order;
@@ -213,11 +210,7 @@ export async function applyCoupon(code, cartTotal) {
 
     discount = Math.min(discount, cartTotal);
 
-    // ✅ Usage record karo (abhi checkout nahi bana, isliye apply karte hi count ho raha hai)
-    coupon.usedCount += 1;
-    coupon.usedBy.push(userId);
-    await coupon.save();
-
+    // ✅ Yahan koi usage marking nahi - sirf preview return kar rahe hain
     return {
       success: true,
       message: `Coupon applied! You saved ₹${Math.round(discount)}`,
@@ -233,24 +226,32 @@ export async function applyCoupon(code, cartTotal) {
 }
 
 // ==========================================
-// RELEASE COUPON (jab user coupon remove kare, use wapas free kar do)
+// MARK COUPON AS USED (sirf order place hone par call hoga)
 // ==========================================
-export async function releaseCoupon(code) {
+export async function markCouponUsed(code, userId) {
   try {
     await connectDB();
-    const userId = await getUserId();
-    if (!userId) return { success: false };
+    if (!code) return { success: true }; // koi coupon use hi nahi hua
 
     const coupon = await Coupon.findOne({ code: code.toUpperCase().trim() });
-    if (!coupon) return { success: false };
+    if (!coupon) return { success: false, error: "Coupon no longer exists." };
 
-    coupon.usedCount = Math.max(0, coupon.usedCount - 1);
-    coupon.usedBy = coupon.usedBy.filter((id) => id.toString() !== userId);
+    if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) {
+      return { success: false, error: "This coupon has reached its usage limit." };
+    }
+
+    const alreadyUsed = coupon.usedBy.some((id) => id.toString() === userId.toString());
+    if (alreadyUsed) {
+      return { success: false, error: "You have already used this coupon." };
+    }
+
+    coupon.usedCount += 1;
+    coupon.usedBy.push(userId);
     await coupon.save();
 
     return { success: true };
   } catch (error) {
-    console.error("Release Coupon Error:", error);
-    return { success: false };
+    console.error("Mark Coupon Used Error:", error);
+    return { success: false, error: "Failed to apply coupon usage." };
   }
 }

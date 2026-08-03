@@ -8,6 +8,7 @@ import { updateCartQuantity, removeFromCart } from "@/actions/cartActions";
 import { applyCoupon, releaseCoupon } from "@/actions/couponActions";
 import Link from "next/link";
 
+
 export default function CartItemsList({ items }) {
   const [loadingId, setLoadingId] = useState(null);
   const [couponCode, setCouponCode] = useState("");
@@ -61,10 +62,7 @@ export default function CartItemsList({ items }) {
     setApplying(false);
   };
 
-  const handleRemoveCoupon = async () => {
-    if (appliedCoupon) {
-      await releaseCoupon(appliedCoupon.code); // ✅ Usage वापस free करो
-    }
+  const handleRemoveCoupon = () => {
     setAppliedCoupon(null);
     setCouponCode("");
     setCouponError("");
@@ -188,7 +186,10 @@ export default function CartItemsList({ items }) {
           <span>₹{finalTotal.toLocaleString("en-IN")}</span>
         </div>
 
-        <Link href="/checkout" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center">
+        <Link
+          href={appliedCoupon ? `/checkout?coupon=${appliedCoupon.code}` : "/checkout"}
+          className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center"
+        >
           Proceed to Checkout
         </Link>
       </div>

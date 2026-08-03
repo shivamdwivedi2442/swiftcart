@@ -9,6 +9,8 @@ const userSchema = new mongoose.Schema({
   isBanned: { type: Boolean, default: false },
   otp: { type: String },
   otpExpiry: { type: Date },
+  activationCode: { type: String, default: null }, // 8-digit, one-time
+  activationCodeExpiry: { type: Date, default: null },
   address: {
     street: { type: String, default: "" },
     city: { type: String, default: "" },

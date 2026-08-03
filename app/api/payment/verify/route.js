@@ -3,8 +3,11 @@ import crypto from "crypto";
 import { connectDB } from "@/lib/db";
 import Order from "@/models/Order";
 import Cart from "@/models/Cart";
+import User from "@/models/User"; // ✅ Missing tha
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
+import { markCouponUsed } from "@/actions/couponActions";
+import { sendOrderNotificationToSeller } from "@/lib/sendEmail"; // ✅ Missing tha
 
 export async function POST(req) {
   try {
@@ -30,7 +33,7 @@ export async function POST(req) {
       return NextResponse.json({ success: false, error: "Invalid Payment Signature!" }, { status: 400 });
     }
 
-    const cookieStore = await cookies(); // ✅ await lagaya
+    const cookieStore = await cookies();
     const token = cookieStore.get("token")?.value;
     if (!token) {
       return NextResponse.json({ success: false, error: "User not logged in!" }, { status: 401 });
@@ -48,16 +51,25 @@ export async function POST(req) {
       .filter((i) => i.product)
       .map((i) => ({
         product: i.product._id,
-        name: i.product.name,     // ✅ title नहीं
+        name: i.product.name,
         price: i.product.price,
         quantity: i.quantity,
-        image: i.product.image,   // ✅ images[0] नहीं
+        image: i.product.image,
+        seller: i.product.seller,
       }));
 
     const subtotal = orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
     const finalDiscount = discount || 0;
     const totalAmount = Math.max(0, subtotal - finalDiscount);
 
+    if (couponCode) {
+      const couponResult = await markCouponUsed(couponCode, userId);
+      if (!couponResult.success) {
+        console.error("Coupon marking failed post-payment:", couponResult.error);
+      }
+    }
+
+    // ✅ Pehle order banao
     const newOrder = await Order.create({
       user: userId,
       items: orderItems,
@@ -76,6 +88,10 @@ export async function POST(req) {
     cart.items = [];
     await cart.save();
 
+    // ✅ Ab newOrder ban chuka hai, ab hi notify karo
+    const customer = await User.findById(userId);
+    await notifySellers(orderItems, customer.name, newOrder._id);
+
     return NextResponse.json({
       success: true,
       message: "Payment Verified and Order Placed!",
@@ -84,5 +100,27 @@ export async function POST(req) {
   } catch (error) {
     console.error("Verification Error:", error);
     return NextResponse.json({ success: false, error: "Internal Server Error" }, { status: 500 });
+  }
+}
+
+// ✅ Helper function - seller-wise group karke email bhejo
+async function notifySellers(orderItems, customerName, orderId) {
+  try {
+    const sellerGroups = {};
+    orderItems.forEach((item) => {
+      const sellerId = item.seller?.toString();
+      if (!sellerId) return;
+      if (!sellerGroups[sellerId]) sellerGroups[sellerId] = [];
+      sellerGroups[sellerId].push(item);
+    });
+
+    for (const sellerId of Object.keys(sellerGroups)) {
+      const seller = await User.findById(sellerId);
+      if (seller?.email) {
+        await sendOrderNotificationToSeller(seller.email, seller.name, sellerGroups[sellerId], customerName, orderId);
+      }
+    }
+  } catch (error) {
+    console.error("Notify Sellers Error:", error);
   }
 }

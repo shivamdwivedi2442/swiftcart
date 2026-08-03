@@ -16,17 +16,7 @@ export async function POST(req) {
       );
     }
 
-    let finalRole = "customer";
-    if (role === "seller") {
-      const ADMIN_SECRET_CODE = "SWIFT_SELLER_2026";
-      if (sellerCode !== ADMIN_SECRET_CODE) {
-        return NextResponse.json(
-          { success: false, message: "Invalid Seller Secret Code! Contact Admin." },
-          { status: 400 }
-        );
-      }
-      finalRole = "seller";
-    }
+    const finalRole = "customer";
 
     let user = await User.findOne({ email });
 

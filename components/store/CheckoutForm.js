@@ -8,7 +8,7 @@ import { Loader2, MapPin, Truck, CreditCard, Tag, AlertCircle } from "lucide-rea
 import { applyCoupon } from "@/actions/couponActions";
 import { placeCODOrder } from "@/actions/orderActions";
 
-export default function CheckoutForm({ cartItems, user }) {
+export default function CheckoutForm({ cartItems, user, initialCoupon }) {
   const router = useRouter();
   const [street, setStreet] = useState(user.address?.street || "");
   const [city, setCity] = useState(user.address?.city || "");
@@ -17,11 +17,10 @@ export default function CheckoutForm({ cartItems, user }) {
 
   const [paymentMethod, setPaymentMethod] = useState("COD");
   const [placing, setPlacing] = useState(false);
-
-  const [couponCode, setCouponCode] = useState("");
+  const [couponCode, setCouponCode] = useState(initialCoupon?.code || ""); // ✅
   const [couponError, setCouponError] = useState("");
   const [applying, setApplying] = useState(false);
-  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [appliedCoupon, setAppliedCoupon] = useState(initialCoupon || null);
 
   const subtotal = cartItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   const discount = appliedCoupon ? appliedCoupon.discount : 0;
@@ -96,25 +95,33 @@ export default function CheckoutForm({ cartItems, user }) {
         description: "Order Payment",
         order_id: orderData.order.id,
         handler: async function (response) {
-          const verifyRes = await fetch("/api/payment/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-              address: { street, city, state, pincode },
-              couponCode: appliedCoupon?.code || null,
-              discount,
-            }),
-          });
-          const verifyData = await verifyRes.json();
+          try {
+            const verifyRes = await fetch("/api/payment/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                address: { street, city, state, pincode },
+                couponCode: appliedCoupon?.code || null,
+                discount,
+              }),
+            });
 
-          if (verifyData.success) {
-            toast.success("Payment successful! Order placed.");
-            router.push(`/orders/${verifyData.orderId}`);
-          } else {
-            toast.error(verifyData.error || "Payment verification failed.");
+            const verifyData = await verifyRes.json();
+
+            if (verifyData.success) {
+              toast.success("Payment successful! Order placed.");
+              router.push(`/orders/${verifyData.orderId}`);
+            } else {
+              toast.error(verifyData.error || "Payment verification failed.");
+              setPlacing(false); // ✅ Yeh missing tha
+            }
+          } catch (error) {
+            console.error("Verify Error:", error);
+            toast.error("Something went wrong verifying payment.");
+            setPlacing(false); // ✅ Yeh bhi missing tha
           }
         },
         prefill: {

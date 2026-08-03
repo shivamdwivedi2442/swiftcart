@@ -8,6 +8,9 @@ import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 import { revalidatePath } from "next/cache";
 import mongoose from "mongoose";
+import { sendOrderNotificationToSeller } from "@/lib/sendEmail"; // ✅ top पर जोड़ें
+import User from "@/models/User";
+import { markCouponUsed } from "@/actions/couponActions";
 
 async function getUserId() {
   const cookieStore = await cookies();
@@ -24,6 +27,7 @@ async function getUserId() {
 // ==========================================
 // PLACE COD ORDER
 // ==========================================
+
 export async function placeCODOrder({ address, couponCode, discount }) {
   try {
     await connectDB();
@@ -39,20 +43,30 @@ export async function placeCODOrder({ address, couponCode, discount }) {
       return { success: false, error: "Your cart is empty." };
     }
 
+    // ✅ Order place hone se pehle coupon ko "used" mark karo (agar coupon use ho raha hai)
+    if (couponCode) {
+      const couponResult = await markCouponUsed(couponCode, userId);
+      if (!couponResult.success) {
+        return { success: false, error: couponResult.error };
+      }
+    }
+
     const orderItems = cart.items
       .filter((i) => i.product)
       .map((i) => ({
         product: i.product._id,
-        sellerId: i.product.seller,
         name: i.product.name,
         price: i.product.price,
         quantity: i.quantity,
         image: i.product.image,
+        seller: i.product.seller,
       }));
 
     const subtotal = orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
     const finalDiscount = discount || 0;
     const totalAmount = Math.max(0, subtotal - finalDiscount);
+
+    const customer = await User.findById(userId);
 
     const order = await Order.create({
       user: userId,
@@ -70,10 +84,35 @@ export async function placeCODOrder({ address, couponCode, discount }) {
     cart.items = [];
     await cart.save();
 
+    await notifySellers(orderItems, customer.name, order._id);
+
     revalidatePath("/orders");
     return { success: true, orderId: order._id.toString() };
   } catch (error) {
+    console.error("Place COD Order Error:", error);
     return { success: false, error: "Failed to place order." };
+  }
+}
+
+// ✅ Naya helper function - seller-wise group karke email bhejo
+async function notifySellers(orderItems, customerName, orderId) {
+  try {
+    const sellerGroups = {};
+    orderItems.forEach((item) => {
+      const sellerId = item.seller?.toString();
+      if (!sellerId) return;
+      if (!sellerGroups[sellerId]) sellerGroups[sellerId] = [];
+      sellerGroups[sellerId].push(item);
+    });
+
+    for (const sellerId of Object.keys(sellerGroups)) {
+      const seller = await User.findById(sellerId);
+      if (seller?.email) {
+        await sendOrderNotificationToSeller(seller.email, seller.name, sellerGroups[sellerId], customerName, orderId);
+      }
+    }
+  } catch (error) {
+    console.error("Notify Sellers Error:", error);
   }
 }
 
@@ -112,8 +151,8 @@ export async function getSellerOrders() {
 
     // NEXT.JS BUG FIX: Hum explicitly 'Product' model pass kar rahe hain populate ke andar
     const allOrders = await Order.find()
-      .populate({ 
-        path: "items.product", 
+      .populate({
+        path: "items.product",
         model: Product // String nahi, direct Model pass kiya hai
       })
       .populate("user", "name email")
@@ -124,8 +163,8 @@ export async function getSellerOrders() {
       .map((order) => {
         const myItems = order.items.filter((item) => {
           // Agar product delete ho gaya hai ya populate fail hua, toh ignore
-          if (!item.product) return false; 
-          
+          if (!item.product) return false;
+
           // Check if product's seller matches the logged-in seller
           return item.product.seller?.toString() === sellerId.toString();
         });
@@ -178,7 +217,7 @@ export async function getAllOrdersAdmin() {
   } catch (error) {
     return { success: false, orders: [] };
   }
-}
+  }
 
 // ==========================================
 // UPDATE ORDER STATUS (Seller ya Admin)
@@ -199,7 +238,7 @@ export async function updateOrderStatus(orderId, newStatus) {
       return { success: false, error: "Invalid order ID." };
     }
 
-    if (!["Processing", "Shipped", "Delivered", "Cancelled"].includes(newStatus)) {
+    if (!["Processing", "Packed", "Out for Delivery", "Delivered", "Cancelled"].includes(newStatus)) {
       return { success: false, error: "Invalid status." };
     }
 

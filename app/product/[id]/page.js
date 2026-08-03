@@ -40,74 +40,86 @@ export default async function ProductDetailPage({ params }) {
         user: review.user.toString(),
         createdAt: review.createdAt.toISOString()
     })) || [];
+
     return (
-        <div className="min-h-screen bg-white">
+        <div className="min-h-screen bg-slate-50">
             {/* Top Navigation Bar */}
-            <nav className="border-b border-slate-100 bg-white sticky top-0 z-10">
+            <nav className="border-b border-slate-100 bg-white sticky top-0 z-10 backdrop-blur-md ">
                 <div className="max-w-7xl mx-auto px-4 h-16 flex items-center">
-                    <Link href="/" className="flex items-center gap-2 text-slate-500 hover:text-indigo-600 transition">
-                        <ArrowLeft className="size-5" /> Back to Shopping
+                    <Link href="/" className="flex items-center gap-2 text-slate-500 hover:text-indigo-600 transition font-medium text-sm">
+                        <ArrowLeft className="size-4" /> Back to Shopping
                     </Link>
                 </div>
             </nav>
 
-            <main className="max-w-7xl mx-auto px-4 py-8 md:py-12">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16">
+            <main className="max-w-7xl mx-auto px-4 py-6 md:py-10">
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-10">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16">
 
-                    {/* Left Side: Product Image Section */}
-                    <div className="bg-slate-50 rounded-3xl p-8 flex items-center justify-center border border-slate-100 ">
-                        <img
-                            src={product.image || "https://via.placeholder.com/800"}
-                            alt={product.name}
-                            className="w-full h-auto object-contain drop-shadow-xl"
-                        />
-                    </div>
-
-                    {/* Right Side: Product Details */}
-                    <div className="flex flex-col justify-center">
-                        {/* Category & Views Badge */}
-                        <div className="flex items-center gap-4 mb-4">
-                            <span className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1 capitalize">
-                                <Tag className="size-4" /> {product.category}
-                            </span>
-                            <span className="text-slate-500 text-sm flex items-center gap-1 font-medium">
-                                <Eye className="size-4 text-slate-400" /> {product.views} People viewed this
-                            </span>
-                        </div>
-
-                        {/* Title & Description */}
-                        <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                            {product.name}
-                        </h1>
-                        <p className="text-slate-600 mt-4 text-lg leading-relaxed">
-                            {product.description}
-                        </p>
-
-                        {/* Pricing Section */}
-                        <div className="mt-8 mb-8 pb-8 border-b border-slate-100">
-                            <p className="text-4xl font-black text-slate-900">
-                                ₹{product.price.toLocaleString("en-IN")}
-                            </p>
-                            <p className="text-sm text-green-600 font-semibold mt-1">Inclusive of all taxes</p>
-                        </div>
-
-                        {/* Action Buttons */}
-                        <AddToCartButtons productId={product._id.toString()} />
-
-
-                        {/* Trust Badges */}
-                        <div className="mt-8 grid grid-cols-2 gap-4 text-sm text-slate-500">
-                            <div className="flex items-center gap-2">
-                                <div className="size-2 bg-green-500 rounded-full"></div> In Stock, Ready to Ship
+                        {/* Left Side: Product Image Section */}
+                        <div className="relative">
+                            <div className=" rounded-3xl p-10 flex items-center justify-center border border-slate-100 aspect-square sticky top-24">
+                                <img
+                                    src={product.image || "https://via.placeholder.com/800"}
+                                    alt={product.name}
+                                    className="w-full h-full object-contain drop-shadow-2xl"
+                                />
+                                {product.views > 100 && (
+                                    <div className="absolute top-5 right-5  text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-lg flex items-center gap-1">
+                                        🔥 Trending
+                                    </div>
+                                )}
                             </div>
-                            <div className="flex items-center gap-2">
-                                <div className="size-2 bg-indigo-500 rounded-full"></div> 100% Secure Payments
+                        </div>
+
+                        {/* Right Side: Product Details */}
+                        <div className="flex flex-col justify-center">
+                            {/* Category & Views Badge */}
+                            <div className="flex items-center gap-3 mb-4">
+                                <span className="bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 capitalize">
+                                    <Tag className="size-3.5" /> {product.category}
+                                </span>
+                            </div>
+
+                            {/* Title & Description */}
+                            <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                                {product.name}
+                            </h1>
+                            <p className="text-slate-500 mt-3 text-sm md:text-base leading-relaxed line-clamp-4">
+                                {product.description}
+                            </p>
+
+                            {/* Pricing Section */}
+                            <div className="mt-6 mb-6 pb-6 border-b border-slate-100">
+                                <div className="flex items-baseline gap-2">
+                                    <p className="text-3xl md:text-4xl font-black text-slate-900">
+                                        ₹{product.price.toLocaleString("en-IN")}
+                                    </p>
+                                </div>
+                                <p className="text-xs text-emerald-600 font-semibold mt-1.5 flex items-center gap-1">
+                                    <span className="size-1.5 bg-emerald-500 rounded-full"></span> Inclusive of all taxes
+                                </p>
+                            </div>
+
+                            {/* Action Buttons */}
+                            <AddToCartButtons productId={product._id.toString()} />
+
+                            {/* Trust Badges */}
+                            <div className="mt-6 grid grid-cols-2 gap-3">
+                                <div className="flex items-center gap-2 bg-slate-50 rounded-xl px-3 py-2.5 text-xs text-slate-600 font-medium">
+                                    <div className="size-1.5 bg-green-500 rounded-full shrink-0"></div> In Stock, Ready to Ship
+                                </div>
+                                <div className="flex items-center gap-2 bg-slate-50 rounded-xl px-3 py-2.5 text-xs text-slate-600 font-medium">
+                                    <div className="size-1.5 bg-indigo-500 rounded-full shrink-0"></div> 100% Secure Payments
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <ReviewSection productId={product._id.toString()} reviews={serializedReviews} />
 
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-10 mt-6">
+                    <ReviewSection productId={product._id.toString()} reviews={serializedReviews} />
+                </div>
             </main>
         </div>
     );

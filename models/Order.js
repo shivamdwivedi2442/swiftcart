@@ -9,6 +9,7 @@ const orderSchema = new mongoose.Schema({
       price: { type: Number, required: true },
       quantity: { type: Number, required: true },
       image: { type: String },
+      seller: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // ✅ naya
     },
   ],
   shippingAddress: {
@@ -27,7 +28,7 @@ const orderSchema = new mongoose.Schema({
   razorpayPaymentId: { type: String },
   status: {
     type: String,
-    enum: ["Processing", "Shipped", "Delivered", "Cancelled"],
+    enum: ["Processing", "Packed", "Out for Delivery", "Delivered", "Cancelled"],
     default: "Processing",
   },
 }, { timestamps: true });

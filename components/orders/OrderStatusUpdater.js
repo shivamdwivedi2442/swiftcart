@@ -4,13 +4,14 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import { placeCODOrder } from "@/actions/orderActions";
+import { updateOrderStatus } from "@/actions/orderActions";
 
-const statusOptions = ["Processing", "Shipped", "Delivered", "Cancelled"];
+const statusOptions = ["Processing", "Packed", "Out for Delivery", "Delivered", "Cancelled"];
 
 const statusColors = {
   Processing: "bg-amber-50 text-amber-600",
-  Shipped: "bg-blue-50 text-blue-600",
+  Packed: "bg-blue-50 text-blue-600",
+  "Out for Delivery": "bg-purple-50 text-purple-600",
   Delivered: "bg-emerald-50 text-emerald-600",
   Cancelled: "bg-red-50 text-red-600",
 };
@@ -22,7 +23,7 @@ export default function OrderStatusUpdater({ orderId, currentStatus }) {
   const handleChange = async (e) => {
     const newStatus = e.target.value;
     setLoading(true);
-    const res = await placeCODOrder(orderId, newStatus);
+    const res = await updateOrderStatus(orderId, newStatus);
     if (res.success) {
       toast.success(res.message);
       router.refresh();
