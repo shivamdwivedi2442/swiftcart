@@ -17,7 +17,7 @@ export default function CheckoutForm({ cartItems, user, initialCoupon }) {
 
   const [paymentMethod, setPaymentMethod] = useState("COD");
   const [placing, setPlacing] = useState(false);
-  const [couponCode, setCouponCode] = useState(initialCoupon?.code || ""); // ✅
+  const [couponCode, setCouponCode] = useState(initialCoupon?.code || "");
   const [couponError, setCouponError] = useState("");
   const [applying, setApplying] = useState(false);
   const [appliedCoupon, setAppliedCoupon] = useState(initialCoupon || null);
@@ -116,12 +116,12 @@ export default function CheckoutForm({ cartItems, user, initialCoupon }) {
               router.push(`/orders/${verifyData.orderId}`);
             } else {
               toast.error(verifyData.error || "Payment verification failed.");
-              setPlacing(false); // ✅ Yeh missing tha
+              setPlacing(false);
             }
           } catch (error) {
             console.error("Verify Error:", error);
             toast.error("Something went wrong verifying payment.");
-            setPlacing(false); // ✅ Yeh bhi missing tha
+            setPlacing(false);
           }
         },
         prefill: {

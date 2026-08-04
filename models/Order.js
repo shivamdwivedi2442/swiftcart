@@ -9,7 +9,7 @@ const orderSchema = new mongoose.Schema({
       price: { type: Number, required: true },
       quantity: { type: Number, required: true },
       image: { type: String },
-      seller: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // ✅ naya
+      seller: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     },
   ],
   shippingAddress: {

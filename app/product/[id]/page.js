@@ -67,7 +67,7 @@ export default async function ProductDetailPage({ params }) {
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-10">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16">
 
-                        {/* Left Side: Product Image Section */}
+                        {/* Product Image Section */}
                         <div className="relative">
                             <div className=" rounded-3xl p-10 flex items-center justify-center border border-slate-100 aspect-square sticky top-24">
                                 <img

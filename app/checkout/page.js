@@ -39,7 +39,6 @@ export default async function CheckoutPage({ searchParams }) {
 
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
-  // ✅ Agar URL mein coupon aaya hai, use preview kar dein
   let initialCoupon = null;
   if (couponParam) {
     const res = await applyCoupon(couponParam, subtotal);

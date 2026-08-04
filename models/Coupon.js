@@ -8,11 +8,10 @@ const couponSchema = new mongoose.Schema({
   maxDiscount: { type: Number, default: null },
   expiryDate: { type: Date, default: null },
   isActive: { type: Boolean, default: true },
-  // ✅ Naye fields
-  usageLimit: { type: Number, default: null }, // null = unlimited, warna total kitni baar use ho sakta hai
+  usageLimit: { type: Number, default: null },
   usedCount: { type: Number, default: 0 },
-  usedBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }], // ✅ har user sirf ek baar use kar sake
-  firstOrderOnly: { type: Boolean, default: false }, // ✅ sirf naye customers ke liye
+  usedBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+  firstOrderOnly: { type: Boolean, default: false },
 }, { timestamps: true });
 
 export default mongoose.models.Coupon || mongoose.model("Coupon", couponSchema);

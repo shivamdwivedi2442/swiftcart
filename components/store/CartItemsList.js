@@ -5,7 +5,7 @@ import { Trash2, Minus, Plus, Loader2, Tag, X, AlertCircle } from "lucide-react"
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { updateCartQuantity, removeFromCart } from "@/actions/cartActions";
-import { applyCoupon, releaseCoupon } from "@/actions/couponActions";
+import { applyCoupon } from "@/actions/couponActions";
 import Link from "next/link";
 
 
@@ -44,7 +44,7 @@ export default function CartItemsList({ items }) {
   );
 
   const handleApplyCoupon = async () => {
-    setCouponError(""); // pehle purani error saaf karo
+    setCouponError("");
 
     if (!couponCode.trim()) {
       setCouponError("Please enter a coupon code.");
@@ -133,7 +133,7 @@ export default function CartItemsList({ items }) {
                   value={couponCode}
                   onChange={(e) => {
                     setCouponCode(e.target.value.toUpperCase());
-                    if (couponError) setCouponError(""); // typing shuru hote hi error hata do
+                    if (couponError) setCouponError("");
                   }}
                   placeholder="Enter coupon code"
                   className={`flex-1 bg-slate-50 border rounded-xl px-3 py-2.5 text-sm outline-none uppercase ${couponError ? "border-red-300 focus:border-red-500" : "border-slate-200 focus:border-indigo-500"
@@ -148,7 +148,6 @@ export default function CartItemsList({ items }) {
                 </button>
               </div>
 
-              {/* ✅ Inline red error - input ke neeche */}
               {couponError && (
                 <p className="text-red-500 text-xs font-medium mt-2 flex items-center gap-1.5">
                   <AlertCircle className="size-3.5" /> {couponError}

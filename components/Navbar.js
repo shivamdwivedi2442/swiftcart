@@ -85,7 +85,7 @@ export default function Navbar() {
     <>
       {(categories.length > 0 || results.length > 0) ? (
         <div className="py-2">
-          {/* ✅ Category Cards - sabse upar */}
+          {/* ✅ Category Cards */}
           {categories.map((cat) => (
             <Link
               href={`/category/${encodeURIComponent(cat.name)}`}

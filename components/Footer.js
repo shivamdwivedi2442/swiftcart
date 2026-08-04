@@ -13,7 +13,7 @@ export default function Footer() {
             </div>
             <div>
               <h4 className="font-bold text-white text-sm">Free Express Shipping</h4>
-              <p className="text-xs text-slate-400">On orders over ₹999</p>
+              <p className="text-xs text-slate-400">On orders over ₹99</p>
             </div>
           </div>
 

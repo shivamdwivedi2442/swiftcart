@@ -4,12 +4,12 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
-  role: { type: String, enum: ["customer", "seller", "admin", "superadmin"], default: "customer" },
+  role: { type: String, enum: ["customer", "admin", "superadmin"], default: "customer" },
   isVerified: { type: Boolean, default: false },
   isBanned: { type: Boolean, default: false },
   otp: { type: String },
   otpExpiry: { type: Date },
-  activationCode: { type: String, default: null }, // 8-digit, one-time
+  activationCode: { type: String, default: null },
   activationCodeExpiry: { type: Date, default: null },
   address: {
     street: { type: String, default: "" },

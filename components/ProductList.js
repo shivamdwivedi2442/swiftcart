@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ShoppingCart, Tag, Flame } from "lucide-react";
 import AddToCartButtonsonly from "@/components/store/AddToCartButtonsonly";
 
-export default function ProductList({ products, isLoggedIn }) { // ✅ isLoggedIn add kiya
+export default function ProductList({ products, isLoggedIn }) {
     if (!products || products.length === 0) {
         return (
             <div className="text-center py-20">
@@ -60,7 +60,7 @@ export default function ProductList({ products, isLoggedIn }) { // ✅ isLoggedI
                         </div>
                     </Link>
 
-                    <div className="p-4 flex flex-col flex-grow">
+                    <div className="p-4 flex flex-col ">
                         <Link href={`/product/${product._id}`}>
                             <h3 className="font-semibold text-slate-800 text-sm leading-snug line-clamp-2 hover:text-indigo-600 transition-colors">
                                 {product.name}

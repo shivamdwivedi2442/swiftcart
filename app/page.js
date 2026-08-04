@@ -7,8 +7,8 @@ import { Flame, History } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { getRecentlyViewedProducts } from "@/actions/userActions";
-import { cookies } from "next/headers"; // ✅ naya
-import jwt from "jsonwebtoken"; // ✅ naya
+import { cookies } from "next/headers";
+import jwt from "jsonwebtoken";
 
 export const metadata = {
   title: "SwiftCart | Shop Top Trending Products",
@@ -25,8 +25,7 @@ export default async function HomePage() {
   const trendingProducts = JSON.parse(JSON.stringify(rawTrendingProducts));
 
   const { products: recentlyViewed } = await getRecentlyViewedProducts();
-
-  // ✅ Login status check karo
+  // Check Login Status
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
   let isLoggedIn = false;
@@ -34,7 +33,7 @@ export default async function HomePage() {
     try {
       jwt.verify(token, process.env.JWT_SECRET);
       isLoggedIn = true;
-    } catch {}
+    } catch { }
   }
 
   return (

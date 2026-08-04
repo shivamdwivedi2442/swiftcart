@@ -42,7 +42,7 @@ export default function ReviewSection({ productId, reviews = [] }) {
       </h2>
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
-        {/* Left Side: Write a Review Form */}
+        {/* Write a Review Form */}
         <div className="md:col-span-5">
           <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100">
             <h3 className="text-lg font-bold text-slate-800 mb-4">Write a Review</h3>
@@ -95,7 +95,7 @@ export default function ReviewSection({ productId, reviews = [] }) {
           </div>
         </div>
 
-        {/* Right Side: Existing Reviews List */}
+        {/* Existing Reviews List */}
         <div className="md:col-span-7 space-y-6">
           {reviews.length === 0 ? (
             <div className="text-center py-10 bg-slate-50 rounded-3xl border border-slate-100">
