@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ShoppingCart, Tag, Flame } from "lucide-react";
 import AddToCartButtonsonly from "@/components/store/AddToCartButtonsonly";
 
-export default function ProductList({ products }) {
+export default function ProductList({ products, isLoggedIn }) { // ✅ isLoggedIn add kiya
     if (!products || products.length === 0) {
         return (
             <div className="text-center py-20">
@@ -41,7 +41,6 @@ export default function ProductList({ products }) {
                     whileHover={{ y: -6 }}
                     className="bg-white rounded-3xl overflow-hidden border border-slate-100 hover:shadow-xl hover:border-indigo-100 transition-all duration-300 group flex flex-col"
                 >
-                    {/* Image Section */}
                     <Link href={`/product/${product._id}`} className="relative aspect-square overflow-hidden">
                         <img
                             src={product.image || "https://via.placeholder.com/400"}
@@ -61,7 +60,6 @@ export default function ProductList({ products }) {
                         </div>
                     </Link>
 
-                    {/* Details Section */}
                     <div className="p-4 flex flex-col flex-grow">
                         <Link href={`/product/${product._id}`}>
                             <h3 className="font-semibold text-slate-800 text-sm leading-snug line-clamp-2 hover:text-indigo-600 transition-colors">
@@ -69,16 +67,14 @@ export default function ProductList({ products }) {
                             </h3>
                         </Link>
 
-                        {/* ✅ mt-auto - isse yeh hissa hamesha card ke bottom par chipak jayega */}
                         <div className="mt-auto pt-3 flex items-end justify-between">
                             <div>
-                                <p className=" font-extrabold text-slate-900">
+                                <p className="font-extrabold text-slate-900">
                                     ₹{product.price.toLocaleString("en-IN")}
                                 </p>
                             </div>
 
-                            
-                            <AddToCartButtonsonly productId={product._id.toString()} />
+                            <AddToCartButtonsonly productId={product._id.toString()} isLoggedIn={isLoggedIn} />
                         </div>
                     </div>
                 </motion.div>

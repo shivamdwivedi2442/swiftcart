@@ -10,7 +10,9 @@ import {
   LogOut, 
   Menu, 
   X,
-  Ticket
+  Ticket,
+  UserCheck,
+  Package
 } from "lucide-react";
 
 export default function AdminSidebar() {
@@ -24,7 +26,9 @@ export default function AdminSidebar() {
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
     { name: "Manage Users", href: "/admin/users", icon: Users },
     { name: "Product Approvals", href: "/admin/products", icon: PackageCheck },
-    { name: "Create Coupon", href: "/admin/coupons", icon: Ticket }
+    { name: "Manage Orders", href: "/admin/orders", icon: Package },
+    { name: "Create Coupon", href: "/admin/coupons", icon: Ticket },
+    { name: "Approve Users", href: "/admin/approvals", icon: UserCheck }
   ];
 
   return (

@@ -7,6 +7,8 @@ import { Flame, History } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { getRecentlyViewedProducts } from "@/actions/userActions";
+import { cookies } from "next/headers"; // ✅ naya
+import jwt from "jsonwebtoken"; // ✅ naya
 
 export const metadata = {
   title: "SwiftCart | Shop Top Trending Products",
@@ -22,14 +24,23 @@ export default async function HomePage() {
 
   const trendingProducts = JSON.parse(JSON.stringify(rawTrendingProducts));
 
-  // fetch reacently view product
   const { products: recentlyViewed } = await getRecentlyViewedProducts();
+
+  // ✅ Login status check karo
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
+  let isLoggedIn = false;
+  if (token) {
+    try {
+      jwt.verify(token, process.env.JWT_SECRET);
+      isLoggedIn = true;
+    } catch {}
+  }
 
   return (
     <main className="min-h-screen bg-slate-50">
       <Navbar />
 
-      {/* Hero Section */}
       <div className="bg-indigo-600 py-10 sm:py-16 text-center">
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-3 sm:mb-4 px-2">
           Welcome to SwiftCart 🚀
@@ -41,16 +52,14 @@ export default async function HomePage() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
 
-        {/* Trending Section Header */}
         <div className="flex items-center justify-between mb-6 sm:mb-10">
           <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 flex items-center gap-1.5 sm:gap-2">
             Trending Right Now <Flame className="size-6 sm:size-8 text-orange-500 fill-orange-500 animate-pulse" />
           </h2>
         </div>
 
-        <ProductList products={trendingProducts} />
+        <ProductList products={trendingProducts} isLoggedIn={isLoggedIn} />
 
-        {/* Recently Viewed Section */}
         {recentlyViewed && recentlyViewed.length > 0 && (
           <div className="mt-12 sm:mt-20">
             <div className="flex items-center justify-between mb-6 sm:mb-10">
@@ -58,7 +67,7 @@ export default async function HomePage() {
                 Recently Viewed <History className="size-6 sm:size-8 text-indigo-500" />
               </h2>
             </div>
-            <ProductList products={recentlyViewed} />
+            <ProductList products={recentlyViewed} isLoggedIn={isLoggedIn} />
           </div>
         )}
 

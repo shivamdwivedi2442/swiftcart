@@ -6,6 +6,8 @@ import Link from "next/link";
 import ReviewSection from "@/components/store/ReviewSection";
 import { trackProductView } from "@/actions/userActions";
 import AddToCartButtons from "@/components/store/AddToCartButtons";
+import { cookies } from "next/headers";
+import jwt from "jsonwebtoken";
 
 export async function generateMetadata({ params }) {
     await connectDB();
@@ -33,6 +35,15 @@ export default async function ProductDetailPage({ params }) {
     }
 
     await trackProductView(id);
+    const cookieStore = await cookies();
+    const token = cookieStore.get("token")?.value;
+    let isLoggedIn = false;
+    if (token) {
+        try {
+            jwt.verify(token, process.env.JWT_SECRET);
+            isLoggedIn = true;
+        } catch { }
+    }
 
     const serializedReviews = product.reviews?.map(review => ({
         ...review,
@@ -102,7 +113,7 @@ export default async function ProductDetailPage({ params }) {
                             </div>
 
                             {/* Action Buttons */}
-                            <AddToCartButtons productId={product._id.toString()} />
+                            <AddToCartButtons productId={product._id.toString()} isLoggedIn={isLoggedIn} />
 
                             {/* Trust Badges */}
                             <div className="mt-6 grid grid-cols-2 gap-3">
