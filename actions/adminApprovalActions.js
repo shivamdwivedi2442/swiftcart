@@ -1,7 +1,7 @@
 "use server";
 
 import { connectDB } from "@/lib/db";
-import { sendApprovalEmail } from "@/lib/sendEmail"; // ✅ top par
+import { sendApprovalEmail } from "@/lib/sendEmail";
 import User from "@/models/User";
 import DeliveryPartner from "@/models/DeliveryPartner";
 import { cookies } from "next/headers";
@@ -57,7 +57,6 @@ export async function approveSeller(sellerId) {
     const activationCode = generate8DigitCode();
     const expiryDate = new Date(Date.now() + 24 * 60 * 60 * 1000); 
 
-    // 🔥 ULTIMATE FIX: Mongoose ko bypass karke direct MongoDB me update
     await User.collection.updateOne(
       { _id: new mongoose.Types.ObjectId(sellerId) },
       {

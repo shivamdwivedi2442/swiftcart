@@ -97,7 +97,7 @@ export default function CartItemsList({ items }) {
               >
                 <Minus className="size-4" />
               </button>
-              <span className="font-bold w-6 text-center">
+              <span className="font-bold text-slate-900 w-6 text-center">
                 {loadingId === item.product._id ? <Loader2 className="size-4 animate-spin mx-auto" /> : item.quantity}
               </span>
               <button
@@ -136,7 +136,7 @@ export default function CartItemsList({ items }) {
                     if (couponError) setCouponError("");
                   }}
                   placeholder="Enter coupon code"
-                  className={`flex-1 bg-slate-50 border rounded-xl px-3 py-2.5 text-sm outline-none uppercase ${couponError ? "border-red-300 focus:border-red-500" : "border-slate-200 focus:border-indigo-500"
+                  className={`flex-1 text-slate-900 bg-slate-50 border rounded-xl px-3 py-2.5 text-sm outline-none uppercase ${couponError ? "border-red-300 focus:border-red-500" : "border-slate-200 focus:border-indigo-500"
                     }`}
                 />
                 <button

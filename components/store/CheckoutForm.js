@@ -156,11 +156,11 @@ export default function CheckoutForm({ cartItems, user, initialCoupon }) {
               <MapPin className="size-5 text-indigo-600" /> Shipping Address
             </h3>
             <div className="space-y-3">
-              <input value={street} onChange={(e) => setStreet(e.target.value)} placeholder="House no, street, area" className="w-full bg-slate-50 p-3 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 text-sm" />
+              <input value={street} onChange={(e) => setStreet(e.target.value)} placeholder="House no, street, area" className="w-full text-slate-900 bg-slate-50 p-3 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 text-sm" />
               <div className="grid grid-cols-3 gap-3">
-                <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" className="bg-slate-50 p-3 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 text-sm" />
-                <input value={state} onChange={(e) => setState(e.target.value)} placeholder="State" className="bg-slate-50 p-3 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 text-sm" />
-                <input value={pincode} onChange={(e) => setPincode(e.target.value)} placeholder="Pincode" className="bg-slate-50 p-3 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 text-sm" />
+                <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" className="bg-slate-50 p-3 text-slate-900 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 text-sm" />
+                <input value={state} onChange={(e) => setState(e.target.value)} placeholder="State" className="bg-slate-50 p-3 text-slate-900 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 text-sm" />
+                <input value={pincode} onChange={(e) => setPincode(e.target.value)} placeholder="Pincode" className="bg-slate-50 p-3 text-slate-900 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 text-sm" />
               </div>
             </div>
           </div>
@@ -217,7 +217,7 @@ export default function CheckoutForm({ cartItems, user, initialCoupon }) {
                     value={couponCode}
                     onChange={(e) => { setCouponCode(e.target.value.toUpperCase()); if (couponError) setCouponError(""); }}
                     placeholder="Coupon code"
-                    className={`flex-1 bg-slate-50 border rounded-xl px-3 py-2.5 text-sm outline-none uppercase ${couponError ? "border-red-300" : "border-slate-200 focus:border-indigo-500"}`}
+                    className={`flex-1 bg-slate-50 text-slate-900 border rounded-xl px-3 py-2.5 text-sm outline-none uppercase ${couponError ? "border-red-300" : "border-slate-200 focus:border-indigo-500"}`}
                   />
                   <button onClick={handleApplyCoupon} disabled={applying} className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-bold text-sm transition disabled:opacity-60 flex items-center gap-1.5">
                     {applying ? <Loader2 className="size-4 animate-spin" /> : <Tag className="size-4" />} Apply
