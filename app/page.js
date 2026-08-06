@@ -25,7 +25,6 @@ export default async function HomePage() {
   const trendingProducts = JSON.parse(JSON.stringify(rawTrendingProducts));
 
   const { products: recentlyViewed } = await getRecentlyViewedProducts();
-  // Check Login Status
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
   let isLoggedIn = false;
