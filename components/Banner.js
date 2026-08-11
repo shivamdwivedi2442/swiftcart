@@ -4,10 +4,11 @@ import { useState, useEffect } from "react";
 
 export default function BannerSlider() {
   const banners = [
-    "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?q=80&w=2070",
-    "https://images.unsplash.com/photo-1607082349566-187342175e2f?q=80&w=2070",
-    "https://images.unsplash.com/photo-1607082350899-7e105aa886ae?q=80&w=2070",
+    "/deliverybanner.png",
+    "/seellerbanner.png",
+    "/welcomebanner.png"
   ];
+
 
   const [currentIndex, setCurrentIndex] = useState(0);
 
