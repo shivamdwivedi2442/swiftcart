@@ -6,6 +6,7 @@ import ProductList from "@/components/ProductList";
 import { Flame, History } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import Banner from "@/components/banner";
 import { getRecentlyViewedProducts } from "@/actions/userActions";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
@@ -38,15 +39,8 @@ export default async function HomePage() {
   return (
     <main className="min-h-screen bg-slate-50">
       <Navbar />
+    <Banner />
 
-      <div className="bg-indigo-600 py-10 sm:py-16 text-center">
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-3 sm:mb-4 px-2">
-          Welcome to SwiftCart 🚀
-        </h1>
-        <p className="text-indigo-100 text-sm sm:text-lg max-w-2xl mx-auto px-4">
-          Discover the most loved and viewed products by our customers.
-        </p>
-      </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
 
