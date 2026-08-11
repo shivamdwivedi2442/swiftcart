@@ -6,7 +6,7 @@ import ProductList from "@/components/ProductList";
 import { Flame, History } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import BannerSlider from "@/components/banner";
+import BannerSlider from "@/components/Banner";
 import { getRecentlyViewedProducts } from "@/actions/userActions";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
