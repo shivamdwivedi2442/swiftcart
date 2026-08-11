@@ -9,12 +9,11 @@ export default function BannerSlider() {
     "/welcomebanner.png"
   ];
 
-
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
     const slideInterval = setInterval(() => {
-      setCurrentIndex((prevIndex) => 
+      setCurrentIndex((prevIndex) =>
         prevIndex === banners.length - 1 ? 0 : prevIndex + 1
       );
     }, 3000);
@@ -28,11 +27,11 @@ export default function BannerSlider() {
 
   return (
     <div className="relative w-full max-w-7xl mx-auto px-1 py-2 group">
-      
+
       {/* Main Image Container */}
-      <div className="relative w-full overflow-hidden rounded-2xl">
+      <div className="relative w-full aspect-[16/7] sm:aspect-[21/6] overflow-hidden rounded-2xl">
         <div
-          className="flex w-50 h-full transition-transform ease-out duration-700"
+          className="flex w-full h-full transition-transform ease-out duration-700"
           style={{ transform: `translateX(-${currentIndex * 100}%)` }}
         >
           {banners.map((banner, index) => (
@@ -40,27 +39,27 @@ export default function BannerSlider() {
               key={index}
               src={banner}
               alt={`Banner ${index + 1}`}
-              className="w-full h-full object-cover "
+              className="w-full h-full flex-shrink-0 object-cover"
             />
           ))}
         </div>
       </div>
 
       {/* Dash Indicators */}
-      <div className="absolute bottom-10 left-0 right-0 flex justify-center gap-2">
+      <div className="absolute bottom-3 sm:bottom-6 left-0 right-0 flex justify-center gap-2">
         {banners.map((_, slideIndex) => (
           <div
             key={slideIndex}
             onClick={() => goToSlide(slideIndex)}
-            className={`transition-all ease-in-out duration-300 cursor-pointer rounded-full 
-              ${currentIndex === slideIndex 
+            className={`transition-all ease-in-out duration-300 cursor-pointer rounded-full
+              ${currentIndex === slideIndex
                 ? "w-8 h-1.5 bg-black"
                 : "w-4 h-1.5 bg-gray-300 hover:bg-gray-400"
               }`}
           ></div>
         ))}
       </div>
-      
+
     </div>
   );
 }
