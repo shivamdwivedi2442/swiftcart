@@ -6,7 +6,7 @@ import ProductList from "@/components/ProductList";
 import { Flame, History } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import Bannerslider from "@/components/banner";
+import BannerSlider from "@/components/banner";
 import { getRecentlyViewedProducts } from "@/actions/userActions";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
@@ -39,7 +39,7 @@ export default async function HomePage() {
   return (
     <main className="min-h-screen bg-slate-50">
       <Navbar />
-    <Bannerslider />
+      <BannerSlider />
 
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
