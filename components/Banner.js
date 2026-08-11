@@ -4,9 +4,9 @@ import { useState, useEffect } from "react";
 
 export default function BannerSlider() {
   const banners = [
-    "/deliverybanner.png",
-    "/sellerbanner.png",
-    "/welcomebanner.png"
+    { src: "/welcomebanner.png", link: null },
+    { src: "/sellerbanner.png", link: "https://swiftcart-seller.vercel.app/dashboard/orders" },
+    { src: "/deliverybanner.png", link: "https://swiftcart-delivery-plum.vercel.app/login" },
   ];
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -34,14 +34,30 @@ export default function BannerSlider() {
           className="flex w-full h-full transition-transform ease-out duration-700"
           style={{ transform: `translateX(-${currentIndex * 100}%)` }}
         >
-          {banners.map((banner, index) => (
-            <img
-              key={index}
-              src={banner}
-              alt={`Banner ${index + 1}`}
-              className="w-full h-full flex-shrink-0 object-cover"
-            />
-          ))}
+          {banners.map((banner, index) =>
+            banner.link ? (
+              
+                key={index}
+                href={banner.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full h-full flex-shrink-0 block"
+              >
+                <img
+                  src={banner.src}
+                  alt={`Banner ${index + 1}`}
+                  className="w-full h-full object-cover"
+                />
+              </a>
+            ) : (
+              <img
+                key={index}
+                src={banner.src}
+                alt={`Banner ${index + 1}`}
+                className="w-full h-full flex-shrink-0 object-cover"
+              />
+            )
+          )}
         </div>
       </div>
 
