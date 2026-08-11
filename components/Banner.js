@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 export default function BannerSlider() {
   const banners = [
     "/deliverybanner.png",
-    "/seellerbanner.png",
+    "/sellerbanner.png",
     "/welcomebanner.png"
   ];
 
