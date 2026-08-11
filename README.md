@@ -187,9 +187,9 @@ Customer places order (Main Website)
 
 | App | Repository |
 |---|---|
-| Main Website | *(this repo)* |
-| Seller App | `<link to seller repo>` |
-| Delivery App | `<link to delivery repo>` |
+| Main Website | https://github.com/shivamdwivedi2442/swiftcart |
+| Seller App | https://github.com/shivamdwivedi2442/swiftcart-seller |
+| Delivery App | https://github.com/shivamdwivedi2442/swiftcart-delivery |
 
 ---
 
@@ -198,8 +198,8 @@ Customer places order (Main Website)
 Each app is an independent Next.js project — clone and configure all three to run the full system locally.
 
 ```bash
-git clone <repo-url>
-cd <project-folder>
+git clone https://github.com/shivamdwivedi2442/swiftcart
+cd swiftcart
 npm install
 ```
 
