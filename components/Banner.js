@@ -27,7 +27,7 @@ export default function BannerSlider() {
 
   return (
     <div className="relative w-full max-w-7xl mx-auto px-1 py-2 group">
-      <div className="relative w-full aspect-[16/7] sm:aspect-[21/6] overflow-hidden rounded-2xl">
+      <div className="relative w-full aspect-[3/2] sm:aspect-[21/6] overflow-hidden rounded-2xl bg-gray-100">
         <div
           className="flex w-full h-full transition-transform ease-out duration-700"
           style={{ transform: `translateX(-${currentIndex * 100}%)` }}
@@ -45,7 +45,7 @@ export default function BannerSlider() {
                   <img
                     src={banner.src}
                     alt={`Banner ${index + 1}`}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                   />
                 </a>
               );
@@ -55,7 +55,7 @@ export default function BannerSlider() {
                 key={index}
                 src={banner.src}
                 alt={`Banner ${index + 1}`}
-                className="w-full h-full flex-shrink-0 object-cover"
+                className="w-full h-full flex-shrink-0 object-contain"
               />
             );
           })}
